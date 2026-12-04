@@ -7,25 +7,20 @@
     using VRC.Udon;
     public class TriggerEnterDisabler : UdonSharpBehaviour
     {
-        [Header("Trigger Enter Disabler by n8")]
-        [Header("v1.0.0")]
+        [Header("Trigger Enter Disabler by flipbits")]
+        [Header("v1.0.1")]
         [SerializeField] GameObject[] toDisable;
-        void Start()
-        {
-
-        }
 
         public override void OnPlayerTriggerEnter(VRCPlayerApi player)
         {
-            if (Networking.LocalPlayer.Equals(player))
+            if (Networking.LocalPlayer.Equals(player) && toDisable != null)
             {
                 foreach (GameObject o in toDisable)
                 {
+                    if (!o) continue;
                     o.SetActive(false);
                 }
-
             }
-
         }
     }
 

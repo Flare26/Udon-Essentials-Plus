@@ -9,16 +9,17 @@
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class TriggerEnterEnabler : UdonSharpBehaviour
     {
-        [Header("Trigger Enter Enabler by n8")]
-        [Header("v1.0.0")]
+        [Header("Trigger Enter Enabler by flipbits")]
+        [Header("v1.0.1")]
         [SerializeField] GameObject[] enables;
         public override void OnPlayerTriggerEnter(VRCPlayerApi api)
         {
-            if (Networking.LocalPlayer.Equals(api))
+            if (Networking.LocalPlayer.Equals(api) && enables != null)
             {
                 foreach (GameObject o in enables)
                 {
-                    if (o.activeSelf == false)
+                    if (!o) continue;
+                    if (!o.activeSelf)
                         o.SetActive(true);
                 }
             }
