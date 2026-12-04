@@ -8,43 +8,37 @@
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class TriggerExitDisabler : UdonSharpBehaviour
     {
-        [Header("Trigger Exit Disabler by n8")]
-        [Header("v1.0.1")]
+        [Header("Trigger Exit Disabler by flipbits")]
+        [Header("v1.0.2")]
         [SerializeField] GameObject[] disables;
         [Header("Alternative method")]
-        [Tooltip("Fires interact() event on behaviours array instead of using disables array."), SerializeField] bool useEvents;
+        [Tooltip("Instead of disabling the objects above, send Method Name to each behaviour below whose 'state' variable is true (for example a TogglePlus that is on)."), SerializeField] bool useEvents;
         [SerializeField] string methodName;
-        [Tooltip("Will fire the Interact() event on these objects"), SerializeField] UdonBehaviour[] behaviours;
+        [Tooltip("Behaviours that receive Method Name when their 'state' variable is true."), SerializeField] UdonBehaviour[] behaviours;
 
         public override void OnPlayerTriggerExit(VRCPlayerApi api)
         {
-            Debug.Log("OnPlayerTriggerExit called");
+            if (!Networking.LocalPlayer.Equals(api)) return;
 
-            if (Networking.LocalPlayer.Equals(api))
+            if (!useEvents)
             {
-                if (!useEvents)
+                if (disables == null) return;
+                foreach (GameObject o in disables)
                 {
-                    foreach (GameObject o in disables)
-                    {
-                        if (o.activeSelf == true)
-                        {
-                            o.SetActive(false);
-                            Debug.Log($"Disabling GameObject: {o.name}");
-                        }
-                    }
+                    if (!o) continue;
+                    if (o.activeSelf) o.SetActive(false);
                 }
-                else
+            }
+            else
+            {
+                if (behaviours == null || string.IsNullOrEmpty(methodName)) return;
+                foreach (UdonBehaviour o in behaviours)
                 {
-                    foreach (UdonBehaviour o in behaviours)
-                    {
-                        Debug.Log($"Checking program var on {o.name}");
-                        bool state = (bool)o.GetProgramVariable("state");
-                        if (state)
-                        {
-                            Debug.Log($"State true. Sending custom event on {o.name}");
-                            o.SendCustomEvent(methodName);
-                        }
-                    }
+                    if (!o) continue;
+                    // Skip behaviours without a bool 'state' variable instead of throwing on the cast.
+                    object state = o.GetProgramVariable("state");
+                    if (state != null && (bool)state)
+                        o.SendCustomEvent(methodName);
                 }
             }
         }

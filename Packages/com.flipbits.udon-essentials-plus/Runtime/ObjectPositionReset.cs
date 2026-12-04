@@ -21,6 +21,8 @@
             OGrot = new Quaternion[toBeReset.Length];
             for (int i = 0; i < toBeReset.Length; i++)
             {
+                if (!toBeReset[i]) continue;
+
                 OGpos[i] = toBeReset[i].transform.position;
 
                 rbs[i] = toBeReset[i].GetComponent<Rigidbody>();
@@ -39,14 +41,19 @@
             if (OGpos == null) return;
             for (int i = 0; i < toBeReset.Length; i++)
             {
-                //Debug.Log("resetting " + toBeReset[i].name);
+                if (!toBeReset[i]) continue;
+
                 Networking.SetOwner(Networking.LocalPlayer, toBeReset[i]);
 
                 toBeReset[i].transform.position = OGpos[i];
 
                 if (rbs[i])
                 {
+#if UNITY_6000_0_OR_NEWER
+                    rbs[i].linearVelocity = Vector3.zero;   // Unity 6 renamed Rigidbody.velocity
+#else
                     rbs[i].velocity = Vector3.zero;
+#endif
                     rbs[i].angularVelocity = Vector3.zero;
                 }
 
